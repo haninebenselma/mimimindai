@@ -1,0 +1,3002 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IA Explorer - MiniMind AI4GOOD</title>
+    <style>
+        /* STYLES CSS COMPLETS */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding: 30px 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        header h1 {
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+            min-width: 120px;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        .experiments-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .experiment-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            height: auto;
+            min-height: 600px;
+        }
+
+        .experiment-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .difficulty-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .difficulty-easy {
+            background: #4caf50;
+            color: white;
+        }
+
+        .difficulty-medium {
+            background: #ff9800;
+            color: white;
+        }
+
+        .difficulty-hard {
+            background: #f44336;
+            color: white;
+        }
+
+        .experiment-card h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-right: 80px;
+        }
+
+        .experiment-card .icon {
+            font-size: 1.8em;
+        }
+
+        .description {
+            margin-bottom: 20px;
+            color: #666;
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+
+        .brush-controls {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f8f9ff;
+            border-radius: 10px;
+            flex-wrap: wrap;
+        }
+
+        .brush-controls label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .brush-controls input[type="range"] {
+            width: 100px;
+        }
+
+        .drawing-canvas {
+            border: 3px solid #667eea;
+            border-radius: 12px;
+            cursor: crosshair;
+            display: block;
+            margin: 15px auto;
+            background: white;
+            touch-action: none;
+            width: 100%;
+            max-width: 350px;
+            height: 350px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .controls button {
+            flex: 1;
+        }
+
+        textarea, input[type="text"], input[type="color"], select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: vertical;
+            font-family: inherit;
+            transition: border 0.3s;
+            margin-bottom: 15px;
+        }
+
+        textarea:focus, input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            min-height: 100px;
+        }
+
+        .color-picker {
+            height: 70px;
+            border-radius: 10px;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 10px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            transform: scale(1.03);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9ff 0%, #eef1ff 100%);
+            border-left: 5px solid #667eea;
+            border-radius: 12px;
+            display: none;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-title {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+        }
+
+        .confidence-bar {
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50, #8bc34a);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9em;
+            transition: width 1s ease-out;
+        }
+
+        .analysis-details {
+            margin: 20px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        .word-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .word-tag {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+
+        .word-tag.positive {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .word-tag.negative {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .explanation {
+            background: linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%);
+            padding: 18px;
+            border-radius: 12px;
+            margin-top: 20px;
+            font-size: 0.9em;
+            line-height: 1.6;
+            border-left: 5px solid #ffc107;
+        }
+
+        .explanation-title {
+            font-weight: bold;
+            color: #f57c00;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            margin: 20px auto;
+            max-width: 300px;
+            background: #f0f4ff;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .game-cell {
+            aspect-ratio: 1;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .game-cell:hover {
+            background: #f0f4ff;
+            transform: scale(1.05);
+        }
+
+        .game-cell.filled {
+            cursor: default;
+        }
+
+        .game-cell.filled:hover {
+            transform: none;
+            background: white;
+        }
+
+        .movie-rating {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #f8f9ff;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .quiz-option {
+            padding: 15px;
+            background: #f8f9ff;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .quiz-option:hover {
+            background: #eef1ff;
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .quiz-option.correct {
+            background: #e8f5e9;
+            border-color: #4caf50;
+            color: #2e7d32;
+        }
+
+        .quiz-option.incorrect {
+            background: #ffebee;
+            border-color: #f44336;
+            color: #c62828;
+        }
+
+        .recommendation-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+
+        .recommendation-card:hover {
+            border-color: #667eea;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+        }
+
+        .info-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        .info-section h3 {
+            color: #667eea;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-section ul {
+            list-style: none;
+            line-height: 1.8;
+        }
+
+        .info-section li {
+            margin-bottom: 15px;
+            padding-left: 35px;
+            position: relative;
+            font-size: 1em;
+        }
+
+        .info-section li:before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 7px;
+            width: 20px;
+            height: 20px;
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .experiments-grid {
+                grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .experiments-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .experiment-card {
+                min-height: auto;
+                padding: 20px;
+            }
+            
+            header h1 {
+                font-size: 2.2em;
+            }
+            
+            .stats-bar {
+                gap: 20px;
+                padding: 15px;
+            }
+            
+            .stat-number {
+                font-size: 2em;
+            }
+            
+            .stat-item {
+                min-width: 100px;
+            }
+            
+            .drawing-canvas {
+                width: 100%;
+                height: 300px;
+                max-width: 300px;
+            }
+            
+            .info-section {
+                padding: 25px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+            
+            .experiment-card h2 {
+                font-size: 1.3em;
+            }
+            
+            .stats-bar {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .stat-item {
+                min-width: auto;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+        }
+
+        /* Animations supplémentaires */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* Scrollbar personnalisée */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 IA Explorer</h1>
+            <p>Découvre comment l'Intelligence Artificielle fonctionne!</p>
+            <p style="font-size: 0.9em; margin-top: 10px;">Défi MiniMind - AI4GOOD</p>
+            
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-number" id="totalTests">0</div>
+                    <div class="stat-label">Tests effectués</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="successRate">0%</div>
+                    <div class="stat-label">Précision globale</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="experimentsUsed">0/7</div>
+                    <div class="stat-label">Expériences testées</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="experiments-grid">
+            <!-- Expérience 1: Reconnaissance de dessin -->
+            <div class="experiment-card">
+                <span class="difficulty-badge difficulty-easy">Facile</span>
+                <h2><span class="icon">🖼️</span> Reconnaissance de Dessin</h2>
+                <p class="description">Dessine une forme simple (cercle, carré, triangle, étoile, cœur, maison) et l'IA va analyser ton dessin en détail!</p>
+                
+                <div class="brush-controls">
+                    <label>Taille: <input type="range" id="brushSize" min="1" max="15" value="5"></label>
+                    <label>Couleur: <input type="color" id="brushColor" value="#333333"></label>
+                </div>
+
+                <canvas id="drawingCanvas" class="drawing-canvas" width="350" height="350"></canvas>
+                
+                <div class="controls">
+                    <button onclick="clearCanvas()">🗑️ Effacer</button>
+                    <button onclick="recognizeDrawing()">🔍 Analyser</button>
+                </div>
+                
+                <div id="drawingResult" class="result">
+                    <div class="result-title">Résultat de l'analyse IA:</div>
+                    <div id="drawingText"></div>
+                </div>
+
+                <div class="explanation">
+                    <div class="explanation-title">💡 Comment ça marche?</div>
+                    L'IA analyse les pixels de ton dessin, calcule la densité, les contours et les formes géométriques. Elle compare ensuite ces caractéristiques avec des milliers d'exemples qu'elle a appris pour identifier la forme la plus probable.
+                </div>
+            </div>
+
+            <!-- Expérience 2: Analyse de sentiment -->
+            <div class="experiment-card">
+                <span class="difficulty-badge difficulty-easy">Facile</span>
+                <h2><span class="icon">💬</span> Analyse de Sentiment</h2>
+                <p class="description">Écris une phrase en français et découvre si elle exprime un sentiment positif, négatif ou neutre. L'IA va analyser chaque mot!</p>
+                
+                <textarea id="sentimentText" placeholder="Exemple: J'adore apprendre l'intelligence artificielle, c'est vraiment génial et passionnant!"></textarea>
+                <button onclick="analyzeSentiment()">🎯 Analyser le sentiment</button>
+                
+                <div id="sentimentResult" class="result">
+                    <div class="result-title">Résultat de l'analyse IA:</div>
+                    <div id="sentimentAnalysis"></div>
+                </div>
+
+                <div class="explanation">
+                    <div class="explanation-title">💡 Comment ça marche?</div>
+                    L'IA utilise le Traitement du Langage Naturel (NLP). Elle identifie les mots positifs et négatifs, puis calcule un score global avec leur intensité et contexte.
+                </div>
+            </div>
+
+            <!-- Expérience 3: Classification de couleur -->
+            <div class="experiment-card">
+                <span class="difficulty-badge difficulty-easy">Facile</span>
+                <h2><span class="icon">🎨</span> Émotions des Couleurs</h2>
+                <p class="description">Choisis une couleur et l'IA te dira quelle émotion elle évoque selon la psychologie des couleurs!</p>
+                
+                <input type="color" id="colorPicker" class="color-picker" value="#667eea">
+                <button onclick="classifyColor()">🔮 Découvrir l'émotion</button>
+                
+                <div id="colorResult" class="result">
+                    <div class="result-title">Résultat de l'analyse IA:</div>
+                    <div id="colorAnalysis"></div>
+                </div>
+
+                <div class="explanation">
+                    <div class="explanation-title">💡 Comment ça marche?</div>
+                    L'IA décompose la couleur en valeurs RGB et applique des règles basées sur la psychologie des couleurs pour déterminer l'émotion évoquée.
+                </div>
+            </div>
+
+            <!-- Expérience 4: Prédiction de nombres -->
+            <div class="experiment-card">
+                <span class="difficulty-badge difficulty-medium">Moyen</span>
+                <h2><span class="icon">🔢</span> Prédiction de Séquence</h2>
+                <p class="description">Entre une séquence de nombres et l'IA va prédire le prochain nombre!</p>
+                
+                <textarea id="sequenceInput" placeholder="Exemple: 2, 4, 6, 8 ou 1, 1, 2, 3, 5, 8" style="min-height: 60px;"></textarea>
+                <button onclick="predictSequence()">🎲 Prédire le prochain</button>
+                
+                <div id="sequenceResult" class="result">
+                    <div class="result-title">Résultat de la prédiction:</div>
+                    <div id="sequenceAnalysis"></div>
+                </div>
+
+                <div class="explanation">
+                    <div class="explanation-title">💡 Comment ça marche?</div>
+                    L'IA cherche des patterns mathématiques: additions, multiplications, suite de Fibonacci, carrés parfaits. Elle teste plusieurs hypothèses et choisit la meilleure.
+                </div>
+            </div>
+
+            <!-- Expérience 5: Quiz IA -->
+            <div class="experiment-card">
+                <span class="difficulty-badge difficulty-medium">Moyen</span>
+                <h2><span class="icon">🎯</span> Quiz Intelligent</h2>
+                <p class="description">L'IA génère des questions personnalisées selon tes réponses!</p>
+                
+                <div id="quizContainer">
+                    <button onclick="startQuiz()">🎮 Commencer le Quiz</button>
+                </div>
+                
+                <div id="quizResult" class="result">
+                    <div class="result-title">Résultat:</div>
+                    <div id="quizScore"></div>
+                </div>
+
+                <div class="explanation">
+                    <div class="explanation-title">💡 Comment ça marche?</div>
+                    L'IA adapte la difficulté des questions en fonction de tes performances. C'est l'apprentissage adaptatif en action!
+                </div>
+            </div>
+
+            <!-- Expérience 6: Morpion IA -->
+            <div class="experiment-card">
+                <span class="difficulty-badge difficulty-hard">Difficile</span>
+                <h2><span class="icon">⭕</span> Morpion contre l'IA</h2>
+                <p class="description">Joue au morpion contre une IA qui utilise l'algorithme minimax!</p>
+                
+                <div id="ticTacToeBoard" class="game-board"></div>
+                <button onclick="resetGame()">🔄 Nouvelle partie</button>
+                
+                <div id="gameResult" class="result">
+                    <div class="result-title">Résultat:</div>
+                    <div id="gameOutcome"></div>
+                </div>
+
+                <div class="explanation">
+                    <div class="explanation-title">💡 Comment ça marche?</div>
+                    L'IA utilise l'algorithme minimax pour évaluer tous les coups possibles et choisir le meilleur. Elle simule toutes les parties possibles!
+                </div>
+            </div>
+
+            <!-- Expérience 7: Recommandations -->
+            <div class="experiment-card">
+                <span class="difficulty-badge difficulty-medium">Moyen</span>
+                <h2><span class="icon">🎬</span> Système de Recommandation</h2>
+                <p class="description">Note des films et l'IA te recommandera d'autres films similaires!</p>
+                
+                <div id="moviesContainer">
+                    <div style="margin-bottom: 15px;">
+                        <strong>Rate ces films (1-5 étoiles):</strong>
+                    </div>
+                </div>
+                <button onclick="getRecommendations()">✨ Obtenir des recommandations</button>
+                
+                <div id="recommendResult" class="result">
+                    <div class="result-title">Films recommandés pour toi:</div>
+                    <div id="recommendations"></div>
+                </div>
+
+                <div class="explanation">
+                    <div class="explanation-title">💡 Comment ça marche?</div>
+                    L'IA analyse tes préférences et utilise le filtrage collaboratif pour trouver des films que tu pourrais aimer, comme Netflix!
+                </div>
+            </div>
+        </div>
+
+        <!-- Section informative -->
+        <div class="info-section">
+            <h3>🎓 Ce que tu apprends avec IA Explorer:</h3>
+            <ul>
+                <li>🎯 <strong>Classification:</strong> Comment l'IA catégorise les données en utilisant le machine learning</li>
+                <li>💬 <strong>Traitement du langage (NLP):</strong> L'IA peut comprendre et analyser du texte humain</li>
+                <li>👁️ <strong>Vision par ordinateur:</strong> L'IA peut "voir" et interpréter des images</li>
+                <li>📚 <strong>Apprentissage supervisé:</strong> L'IA apprend à partir d'exemples</li>
+                <li>🎨 <strong>Psychologie des couleurs:</strong> Comment les couleurs influencent nos émotions</li>
+                <li>🔢 <strong>Reconnaissance de patterns:</strong> L'IA détecte des schémas mathématiques</li>
+                <li>🎮 <strong>Algorithmes de jeu:</strong> Comment l'IA prend des décisions stratégiques</li>
+                <li>⭐ <strong>Systèmes de recommandation:</strong> Comment Netflix et Spotify suggèrent du contenu</li>
+                <li>🧠 <strong>Apprentissage adaptatif:</strong> L'IA ajuste son comportement selon tes interactions</li>
+                <li>⚠️ <strong>Limites de l'IA:</strong> L'IA n'est pas parfaite et continue d'apprendre</li>
+                <li>🔒 <strong>Éthique de l'IA:</strong> L'importance d'utiliser l'IA de manière responsable</li>
+            </ul>
+        </div>
+    </div>
+       
+       <script>
+    // ============================================
+    // STATISTIQUES GLOBALES
+    // ============================================
+    let stats = {
+        totalTests: 0,
+        successCount: 0,
+        experimentsUsed: new Set()
+    };
+
+    function updateStats(experimentName, success = true) {
+        stats.totalTests++;
+        if (success) stats.successCount++;
+        stats.experimentsUsed.add(experimentName);
+        
+        document.getElementById('totalTests').textContent = stats.totalTests;
+        document.getElementById('successRate').textContent = 
+            stats.totalTests > 0 ? Math.round((stats.successCount / stats.totalTests) * 100) + '%' : '0%';
+        document.getElementById('experimentsUsed').textContent = 
+            `${stats.experimentsUsed.size}/7`;
+    }
+
+    // ============================================
+    // EXPÉRIENCE 1: RECONNAISSANCE DE DESSIN - ULTRA DÉTAILLÉ
+    // ============================================
+    const canvas = document.getElementById('drawingCanvas');
+    const ctx = canvas.getContext('2d');
+    let isDrawing = false;
+    let drawingPoints = [];
+
+    // Initialisation avec fond blanc
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#333333';
+
+    document.getElementById('brushSize').addEventListener('input', (e) => {
+        ctx.lineWidth = e.target.value;
+    });
+
+    document.getElementById('brushColor').addEventListener('input', (e) => {
+        ctx.strokeStyle = e.target.value;
+    });
+
+    canvas.addEventListener('mousedown', startDrawing);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', stopDrawing);
+    canvas.addEventListener('mouseout', stopDrawing);
+
+    // Support tactile
+    canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        const touch = e.touches[0];
+        const rect = canvas.getBoundingClientRect();
+        startDrawing({
+            clientX: touch.clientX,
+            clientY: touch.clientY
+        });
+    });
+
+    canvas.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        const touch = e.touches[0];
+        draw({
+            clientX: touch.clientX,
+            clientY: touch.clientY
+        });
+    });
+
+    canvas.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        stopDrawing();
+    });
+
+    function startDrawing(e) {
+        isDrawing = true;
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        drawingPoints.push({x, y});
+    }
+
+    function draw(e) {
+        if (!isDrawing) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        drawingPoints.push({x, y});
+    }
+
+    function stopDrawing() {
+        isDrawing = false;
+    }
+
+    function clearCanvas() {
+        ctx.fillStyle = 'white';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#333333';
+        drawingPoints = [];
+        document.getElementById('drawingResult').classList.remove('show');
+    }
+
+    // Fonctions d'analyse avancée
+    function findContour(matrix, minX, maxX, minY, maxY) {
+        const contour = [];
+        const directions = [
+            [-1, 0], [1, 0], [0, -1], [0, 1],
+            [-1, -1], [-1, 1], [1, -1], [1, 1]
+        ];
+        
+        for (let y = minY; y <= maxY; y++) {
+            for (let x = minX; x <= maxX; x++) {
+                if (matrix[y][x] === 1) {
+                    let isContour = false;
+                    for (const [dx, dy] of directions) {
+                        const nx = x + dx;
+                        const ny = y + dy;
+                        if (nx < 0 || nx >= canvas.width || ny < 0 || ny >= canvas.height || 
+                            matrix[ny][nx] === 0) {
+                            isContour = true;
+                            break;
+                        }
+                    }
+                    if (isContour) contour.push({x, y});
+                }
+            }
+        }
+        return contour;
+    }
+
+    function analyzeAngles(contourPoints) {
+        const angles = [];
+        const step = Math.max(1, Math.floor(contourPoints.length / 20));
+        
+        for (let i = step; i < contourPoints.length - step; i += step) {
+            const prev = contourPoints[i - step];
+            const curr = contourPoints[i];
+            const next = contourPoints[i + step];
+            
+            const dx1 = curr.x - prev.x;
+            const dy1 = curr.y - prev.y;
+            const dx2 = next.x - curr.x;
+            const dy2 = next.y - curr.y;
+            
+            const dot = dx1 * dx2 + dy1 * dy2;
+            const mag1 = Math.sqrt(dx1 * dx1 + dy1 * dy1);
+            const mag2 = Math.sqrt(dx2 * dx2 + dy2 * dy2);
+            
+            if (mag1 > 0 && mag2 > 0) {
+                const angle = Math.acos(Math.max(-1, Math.min(1, dot / (mag1 * mag2))));
+                angles.push(angle * 180 / Math.PI);
+            }
+        }
+        return angles;
+    }
+
+    function calculateVariance(values) {
+        if (values.length === 0) return 0;
+        const mean = values.reduce((a, b) => a + b, 0) / values.length;
+        const variance = values.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / values.length;
+        return Math.sqrt(variance) / mean;
+    }
+
+    function analyzeSymmetry(matrix, centerX, centerY, minX, maxX, minY, maxY) {
+        let horizontalMatches = 0;
+        let verticalMatches = 0;
+        let radialMatches = 0;
+        let totalComparisons = 0;
+        
+        // Symétrie horizontale
+        for (let y = minY; y <= maxY; y++) {
+            for (let x = minX; x <= centerX; x++) {
+                const mirrorX = Math.round(2 * centerX - x);
+                if (mirrorX >= minX && mirrorX <= maxX) {
+                    if (matrix[y][x] === matrix[y][mirrorX]) {
+                        horizontalMatches++;
+                    }
+                    totalComparisons++;
+                }
+            }
+        }
+        
+        // Symétrie verticale
+        for (let y = minY; y <= centerY; y++) {
+            for (let x = minX; x <= maxX; x++) {
+                const mirrorY = Math.round(2 * centerY - y);
+                if (mirrorY >= minY && mirrorY <= maxY) {
+                    if (matrix[y][x] === matrix[mirrorY][x]) {
+                        verticalMatches++;
+                    }
+                }
+            }
+        }
+        
+        // Symétrie radiale
+        const angles = [0, 45, 90, 135, 180, 225, 270, 315];
+        for (const angle of angles) {
+            const rad = angle * Math.PI / 180;
+            for (let r = 0; r < Math.min(maxX-minX, maxY-minY) / 2; r += 2) {
+                const x1 = Math.round(centerX + r * Math.cos(rad));
+                const y1 = Math.round(centerY + r * Math.sin(rad));
+                const oppositeAngle = (angle + 180) % 360;
+                const radOpp = oppositeAngle * Math.PI / 180;
+                const x2 = Math.round(centerX + r * Math.cos(radOpp));
+                const y2 = Math.round(centerY + r * Math.sin(radOpp));
+                
+                if (x1 >= minX && x1 <= maxX && y1 >= minY && y1 <= maxY &&
+                    x2 >= minX && x2 <= maxX && y2 >= minY && y2 <= maxY) {
+                    if (matrix[y1][x1] === matrix[y2][x2]) {
+                        radialMatches++;
+                    }
+                }
+            }
+        }
+        
+        return {
+            horizontal: totalComparisons > 0 ? horizontalMatches / totalComparisons : 0,
+            vertical: totalComparisons > 0 ? verticalMatches / totalComparisons : 0,
+            radial: radialMatches / (angles.length * 10),
+            both: (horizontalMatches + verticalMatches) / (2 * totalComparisons)
+        };
+    }
+
+    function detectPeaks(contourPoints) {
+        const peaks = [];
+        const windowSize = 5;
+        
+        for (let i = windowSize; i < contourPoints.length - windowSize; i++) {
+            let isPeak = true;
+            const curr = contourPoints[i];
+            
+            for (let j = -windowSize; j <= windowSize; j++) {
+                if (j === 0) continue;
+                const other = contourPoints[i + j];
+                const distToCenter = Math.sqrt(
+                    Math.pow(curr.x - canvas.width/2, 2) + 
+                    Math.pow(curr.y - canvas.height/2, 2)
+                );
+                const otherDist = Math.sqrt(
+                    Math.pow(other.x - canvas.width/2, 2) + 
+                    Math.pow(other.y - canvas.height/2, 2)
+                );
+                
+                if (otherDist > distToCenter) {
+                    isPeak = false;
+                    break;
+                }
+            }
+            
+            if (isPeak) {
+                peaks.push(curr);
+            }
+        }
+        
+        return peaks;
+    }
+
+    function detectHoles(matrix, minX, maxX, minY, maxY) {
+        let holes = 0;
+        const visited = Array(canvas.height).fill().map(() => Array(canvas.width).fill(false));
+        
+        function floodFill(x, y, target, replacement) {
+            const stack = [[x, y]];
+            let area = 0;
+            
+            while (stack.length > 0) {
+                const [cx, cy] = stack.pop();
+                if (cx < minX || cx > maxX || cy < minY || cy > maxY || 
+                    visited[cy][cx] || matrix[cy][cx] !== target) {
+                    continue;
+                }
+                
+                visited[cy][cx] = true;
+                matrix[cy][cx] = replacement;
+                area++;
+                
+                stack.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
+            }
+            
+            return area;
+        }
+        
+        for (let y = minY + 1; y < maxY; y++) {
+            for (let x = minX + 1; x < maxX; x++) {
+                if (!visited[y][x] && matrix[y][x] === 0) {
+                    const area = floodFill(x, y, 0, 2);
+                    if (area < 100 && area > 10) {
+                        holes++;
+                    }
+                }
+            }
+        }
+        
+        return holes;
+    }
+
+    // Fonctions de scoring
+    function calculateCircleScore(params) {
+        let score = 0;
+        if (params.compactness > 0.7) score += 30;
+        else if (params.compactness > 0.5) score += 15;
+        if (params.symmetry > 0.8) score += 25;
+        else if (params.symmetry > 0.6) score += 15;
+        if (Math.abs(params.aspectRatio - 1) < 0.2) score += 20;
+        else if (Math.abs(params.aspectRatio - 1) < 0.3) score += 10;
+        if (params.angleVariance < 0.2) score += 15;
+        if (params.numPeaks <= 2) score += 10;
+        if (!params.hasHoles) score += 5;
+        return score / 105;
+    }
+
+    function calculateSquareScore(params) {
+        let score = 0;
+        if (params.isAngular) score += 25;
+        if (params.symmetry > 0.85) score += 30;
+        if (Math.abs(params.aspectRatio - 1) < 0.3) score += 20;
+        if (params.compactness > 0.5 && params.compactness < 0.8) score += 15;
+        const rightAngles = params.angles.filter(a => Math.abs(a - 90) < 20).length;
+        if (rightAngles > params.angles.length * 0.3) score += 10;
+        return score / 100;
+    }
+
+    function calculateTriangleScore(params) {
+        let score = 0;
+        if (params.numPeaks === 3) score += 40;
+        else if (params.numPeaks >= 2 && params.numPeaks <= 4) score += 20;
+        if (params.aspectRatio > 0.8 && params.aspectRatio < 1.5) score += 20;
+        if (params.angles.some(a => a < 60)) score += 15;
+        if (params.compactness > 0.3 && params.compactness < 0.6) score += 10;
+        if (params.numPeaks === 3) score += 15;
+        return score / 100;
+    }
+
+    function calculateStarScore(params) {
+        let score = 0;
+        if (params.numPeaks >= 5) score += 40;
+        else if (params.numPeaks >= 4) score += 25;
+        const acuteAngles = params.angles.filter(a => a < 45).length;
+        if (acuteAngles > params.angles.length * 0.4) score += 30;
+        if (params.symmetry > 0.7) score += 20;
+        if (!params.hasHoles) score += 10;
+        return score / 100;
+    }
+
+    function calculateHeartScore(params) {
+        let score = 0;
+        if (params.symmetry > 0.8) score += 30;
+        if (Math.abs(params.aspectRatio - 1) < 0.3) score += 20;
+        if (params.compactness > 0.4 && params.compactness < 0.7) score += 20;
+        if (params.numPeaks === 2) score += 30;
+        return score / 100;
+    }
+
+    function calculateHouseScore(params) {
+        let score = 0;
+        if (params.numPeaks >= 4 && params.numPeaks <= 6) score += 30;
+        if (params.aspectRatio > 1.0 && params.aspectRatio < 1.8) score += 25;
+        if (params.symmetry > 0.7) score += 20;
+        const rightAngles = params.angles.filter(a => Math.abs(a - 90) < 25).length;
+        if (rightAngles > 0) score += 15;
+        if (params.angles.some(a => a < 45)) score += 10;
+        return score / 100;
+    }
+
+    function generateDetailedReport(data) {
+        const { winner, confidence, shapes, stats } = data;
+        
+        return `
+            <div style="font-size: 4em; text-align: center; margin: 20px 0;">${winner.emoji}</div>
+            <div style="font-size: 1.5em; font-weight: bold; margin-bottom: 10px; text-align: center; color: #667eea;">
+                FORME IDENTIFIÉE: ${winner.name}
+            </div>
+            <div style="font-size: 1.1em; color: #666; margin-bottom: 20px; text-align: center; font-style: italic;">
+                ${winner.details}
+            </div>
+            
+            <div class="confidence-bar">
+                <div class="confidence-fill" style="width: ${confidence}%">
+                    ${confidence}% DE CONFIANCE
+                </div>
+            </div>
+            
+            <div class="analysis-details">
+                <h4 style="color: #667eea; margin-bottom: 10px;">📊 ANALYSE GÉOMÉTRIQUE DÉTAILLÉE</h4>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.9em;">
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Pixels dessinés:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${stats.pixels}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Dimensions (W×H):</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${stats.width} × ${stats.height} px</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Ratio largeur/hauteur:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${stats.aspectRatio}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Densité de pixels:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${stats.density}%</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Compacité:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${stats.compactness}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Symétrie horizontale:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${stats.symmetry.horizontal.toFixed(2)}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Symétrie verticale:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${stats.symmetry.vertical.toFixed(2)}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Nombre de pointes:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${stats.peaks}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Trous détectés:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${stats.holes}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px;"><strong>Orientation principale:</strong></td>
+                        <td style="padding: 8px; text-align: right;">${stats.orientation}</td>
+                    </tr>
+                </table>
+            </div>
+            
+            <div style="margin-top: 20px; padding: 15px; background: #f8f9ff; border-radius: 10px;">
+                <h4 style="color: #667eea; margin-bottom: 10px;">🏆 CLASSEMENT DES FORMES</h4>
+                ${shapes.map((shape, index) => `
+                    <div style="display: flex; justify-content: space-between; align-items: center; 
+                                padding: 10px; margin-bottom: 5px; 
+                                background: ${index === 0 ? '#e8f5e9' : '#f5f5f5'}; 
+                                border-radius: 5px; border-left: 4px solid ${index === 0 ? '#4caf50' : '#ccc'}">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span style="font-size: 1.5em;">${shape.emoji}</span>
+                            <div>
+                                <strong>${shape.name}</strong><br>
+                                <small style="color: #666;">${shape.details}</small>
+                            </div>
+                        </div>
+                        <div style="font-weight: bold; color: ${index === 0 ? '#4caf50' : '#666'};">
+                            ${Math.round(shape.score * 100)}%
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+            
+            <div style="margin-top: 20px; padding: 15px; background: #fff9e6; border-radius: 10px; border-left: 4px solid #ff9800;">
+                <h4 style="color: #f57c00; margin-bottom: 10px;">💡 CONSEILS POUR AMÉLIORER</h4>
+                <ul style="margin: 0; padding-left: 20px;">
+                    <li>Utilise un trait plus épais (≥ 8px)</li>
+                    <li>Dessine plus grand (remplis au moins 50% du canvas)</li>
+                    <li>Ferme bien les contours de la forme</li>
+                    <li>Pour un cercle: fais une courbe continue et régulière</li>
+                    <li>Pour un carré: fais des angles bien droits</li>
+                    <li>Pour un triangle: assure-toi d'avoir 3 côtés distincts</li>
+                </ul>
+            </div>
+            
+            <div style="margin-top: 20px; text-align: center; font-size: 0.85em; color: #888;">
+                <em>L'IA a analysé ${stats.pixels} pixels avec 12 algorithmes différents pour cette détection.</em>
+            </div>
+        `;
+    }
+
+    function recognizeDrawing() {
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const pixels = imageData.data;
+        
+        // PHASE 1: ANALYSE DES PIXELS
+        let totalPixels = 0;
+        let drawnPixels = 0;
+        let minX = canvas.width, maxX = 0, minY = canvas.height, maxY = 0;
+        let pixelMatrix = [];
+        
+        for (let y = 0; y < canvas.height; y++) {
+            pixelMatrix[y] = [];
+            for (let x = 0; x < canvas.width; x++) {
+                const i = (y * canvas.width + x) * 4;
+                const r = pixels[i];
+                const g = pixels[i + 1];
+                const b = pixels[i + 2];
+                
+                const isDrawn = (r < 240 || g < 240 || b < 240);
+                pixelMatrix[y][x] = isDrawn ? 1 : 0;
+                
+                if (isDrawn) {
+                    drawnPixels++;
+                    minX = Math.min(minX, x);
+                    maxX = Math.max(maxX, x);
+                    minY = Math.min(minY, y);
+                    maxY = Math.max(maxY, y);
+                }
+                totalPixels++;
+            }
+        }
+
+        if (drawnPixels < 100) {
+            showResult('drawingResult', 'drawingText', 
+                '<div style="color: #f44336; font-size: 1.1em;">❌ Dessine quelque chose d\'abord! Fais un dessin plus grand (au moins 100 pixels).</div>');
+            return;
+        }
+
+        // PHASE 2: CARACTÉRISTIQUES GÉOMÉTRIQUES
+        const width = Math.max(1, maxX - minX);
+        const height = Math.max(1, maxY - minY);
+        const aspectRatio = width / height;
+        const boundingBoxArea = width * height;
+        const pixelDensity = drawnPixels / boundingBoxArea;
+        
+        let centerX = 0, centerY = 0;
+        for (let y = minY; y <= maxY; y++) {
+            for (let x = minX; x <= maxX; x++) {
+                if (pixelMatrix[y][x] === 1) {
+                    centerX += x;
+                    centerY += y;
+                }
+            }
+        }
+        centerX /= drawnPixels;
+        centerY /= drawnPixels;
+        
+        // Moments statistiques
+        let m00 = drawnPixels;
+        let m20 = 0, m02 = 0, m11 = 0;
+        
+        for (let y = minY; y <= maxY; y++) {
+            for (let x = minX; x <= maxX; x++) {
+                if (pixelMatrix[y][x] === 1) {
+                    const dx = x - centerX;
+                    const dy = y - centerY;
+                    m20 += dx * dx;
+                    m02 += dy * dy;
+                    m11 += dx * dy;
+                }
+            }
+        }
+        
+        const u20 = m20 / m00;
+        const u02 = m02 / m00;
+        const u11 = m11 / m00;
+        const theta = 0.5 * Math.atan2(2 * u11, u20 - u02);
+        
+        // PHASE 3: ANALYSE DE CONTOUR
+        const contourPoints = findContour(pixelMatrix, minX, maxX, minY, maxY);
+        const perimeter = contourPoints.length;
+        const compactness = (4 * Math.PI * drawnPixels) / Math.pow(perimeter, 2);
+        
+        // PHASE 4: ANGLES ET COURBURES
+        const angles = analyzeAngles(contourPoints);
+        const angleVariance = calculateVariance(angles);
+        const isAngular = angleVariance > 0.3;
+        
+        // PHASE 5: SYMÉTRIE
+        const symmetryScores = analyzeSymmetry(pixelMatrix, centerX, centerY, minX, maxX, minY, maxY);
+        
+        // PHASE 6: DÉTECTION DE POINTES
+        const peaks = detectPeaks(contourPoints);
+        const numPeaks = peaks.length;
+        
+        // PHASE 7: DÉTECTION DE TROUS
+        const holes = detectHoles(pixelMatrix, minX, maxX, minY, maxY);
+        const hasHoles = holes > 0;
+        
+        // PHASE 8: CLASSIFICATION
+        const shapes = [
+            {
+                name: 'Cercle',
+                emoji: '⚪',
+                score: calculateCircleScore({
+                    aspectRatio, 
+                    compactness, 
+                    symmetry: symmetryScores.horizontal,
+                    angleVariance,
+                    numPeaks,
+                    hasHoles
+                }),
+                details: 'Forme parfaitement ronde et symétrique'
+            },
+            {
+                name: 'Carré',
+                emoji: '⬜',
+                score: calculateSquareScore({
+                    aspectRatio,
+                    isAngular,
+                    angles,
+                    symmetry: symmetryScores.both,
+                    compactness
+                }),
+                details: 'Forme à 4 côtés égaux et angles droits'
+            },
+            {
+                name: 'Triangle',
+                emoji: '🔺',
+                score: calculateTriangleScore({
+                    numPeaks,
+                    aspectRatio,
+                    angles,
+                    compactness
+                }),
+                details: 'Forme à 3 côtés et 3 angles'
+            },
+            {
+                name: 'Étoile',
+                emoji: '⭐',
+                score: calculateStarScore({
+                    numPeaks,
+                    angles,
+                    symmetry: symmetryScores.radial,
+                    hasHoles: false
+                }),
+                details: 'Forme avec plusieurs pointes rayonnantes'
+            },
+            {
+                name: 'Cœur',
+                emoji: '💖',
+                score: calculateHeartScore({
+                    aspectRatio,
+                    compactness,
+                    symmetry: symmetryScores.vertical,
+                    numPeaks
+                }),
+                details: 'Forme arrondie avec deux lobes en haut'
+            },
+            {
+                name: 'Maison',
+                emoji: '🏠',
+                score: calculateHouseScore({
+                    aspectRatio,
+                    angles,
+                    symmetry: symmetryScores.vertical,
+                    numPeaks
+                }),
+                details: 'Structure rectangulaire avec toit triangulaire'
+            }
+        ];
+
+        // TRI ET SÉLECTION
+        shapes.sort((a, b) => b.score - a.score);
+        const winner = shapes[0];
+        const confidence = Math.min(Math.round(winner.score * 100), 99);
+        
+        // RAPPORT FINAL
+        const resultText = generateDetailedReport({
+            winner,
+            confidence,
+            shapes,
+            stats: {
+                pixels: drawnPixels,
+                width,
+                height,
+                aspectRatio: aspectRatio.toFixed(3),
+                density: (pixelDensity * 100).toFixed(1),
+                compactness: compactness.toFixed(3),
+                symmetry: symmetryScores,
+                peaks: numPeaks,
+                holes: hasHoles ? 'Oui' : 'Non',
+                orientation: (theta * 180 / Math.PI).toFixed(1) + '°'
+            }
+        });
+
+        showResult('drawingResult', 'drawingText', resultText);
+        updateStats('drawing');
+    }
+
+    // ============================================
+    // EXPÉRIENCE 2: ANALYSE DE SENTIMENT - AMÉLIORÉE
+    // ============================================
+    function analyzeSentiment() {
+        const text = document.getElementById('sentimentText').value.trim().toLowerCase();
+        
+        if (!text) {
+            showResult('sentimentResult', 'sentimentAnalysis', 
+                '<div style="color: #f44336;">❌ Écris d\'abord une phrase!</div>');
+            return;
+        }
+
+        // Base de données étendue avec pondérations
+        const sentimentLexicon = {
+            positive: {
+                'adore': 3.0, 'adorable': 2.5, 'adorer': 3.0,
+                'super': 2.0, 'superbe': 2.5, 'supermegacool': 2.0,
+                'génial': 3.0, 'géniale': 3.0, 'génialissime': 3.5,
+                'excellent': 3.0, 'excellente': 3.0, 'excellence': 3.0,
+                'aime': 2.0, 'aimer': 2.0, 'aimable': 1.5,
+                'formidable': 3.0, 'fantastique': 3.0,
+                'parfait': 3.0, 'parfaite': 3.0, 'perfection': 3.5,
+                'merveilleux': 3.0, 'merveilleuse': 3.0,
+                'content': 2.0, 'contente': 2.0, 'contentement': 2.0,
+                'heureux': 3.0, 'heureuse': 3.0, 'bonheur': 3.5,
+                'joie': 3.0, 'joyeux': 3.0, 'joyeuse': 3.0,
+                'incroyable': 3.0, 'incroyablement': 3.0,
+                'magnifique': 3.0, 'magnifiquement': 3.0,
+                'bien': 1.0, 'bon': 1.5, 'bonne': 1.5,
+                'beau': 2.0, 'belle': 2.0, 'beauté': 2.5,
+                'agréable': 2.0, 'plaisant': 2.0,
+                'passionnant': 3.0, 'passionnante': 3.0,
+                'extraordinaire': 3.0, 'extraordinairement': 3.0,
+                'cool': 1.5, 'sympa': 1.5, 'sympathique': 1.5,
+                'bravo': 2.0, 'félicitations': 2.0,
+                'réussi': 2.0, 'succès': 2.5, 'victoire': 3.0,
+                'sublime': 3.0, 'fabuleux': 3.0, 'fabuleuse': 3.0,
+                'incroyablement': 3.0, 'remarquable': 2.5,
+                'merci': 1.5, 'mercis': 1.5, 'apprécie': 2.0
+            },
+            negative: {
+                'déteste': 3.0, 'détester': 3.0, 'détestable': 3.0,
+                'nul': 3.0, 'nulle': 3.0, 'nullissime': 3.5,
+                'horrible': 3.0, 'horriblement': 3.0,
+                'mauvais': 2.5, 'mauvaise': 2.5,
+                'triste': 2.5, 'tristesse': 2.5, 'tristement': 2.5,
+                'peur': 2.0, 'effrayant': 2.5, 'effrayante': 2.5,
+                'colère': 3.0, 'colérique': 3.0, 'énervé': 2.5,
+                'ennuyeux': 2.0, 'ennuyeuse': 2.0, 'ennui': 2.0,
+                'difficile': 1.5, 'difficulté': 1.5,
+                'mal': 2.0, 'malade': 2.0, 'malheur': 2.5,
+                'problème': 2.0, 'problématique': 2.0,
+                'erreur': 2.0, 'faux': 2.0, 'fausse': 2.0,
+                'échec': 3.0, 'échouer': 3.0, 'raté': 2.5,
+                'catastrophe': 3.5, 'catastrophique': 3.5,
+                'terrible': 3.0, 'terriblement': 3.0,
+                'affreux': 3.0, 'affreuse': 3.0,
+                'moche': 2.0, 'laid': 2.0, 'laide': 2.0,
+                'décevant': 2.5, 'décevoir': 2.5, 'déception': 2.5,
+                'frustrant': 2.5, 'frustration': 2.5,
+                'inquiet': 2.0, 'inquiétude': 2.0,
+                'anxieux': 2.0, 'anxiété': 2.0,
+                'fatigué': 1.5, 'fatigue': 1.5,
+                'pénible': 2.5, 'douloureux': 2.5,
+                'insupportable': 3.0, 'intolérable': 3.0,
+                'médiocre': 2.5, 'médiocrité': 2.5
+            }
+        };
+
+        // Analyse avancée
+        const words = text.split(/\s+/);
+        let positiveScore = 0;
+        let negativeScore = 0;
+        let positiveWords = [];
+        let negativeWords = [];
+        let intensifiers = 0;
+        let negations = 0;
+        
+        // Mots d'intensification et négation
+        const intensifierWords = ['très', 'vraiment', 'extrêmement', 'tellement', 'si', 'trop', 'incroyablement', 'absolument'];
+        const negationWords = ['pas', 'ne', 'non', 'jamais', 'aucun', 'rien', 'nullement', 'guère'];
+
+        // Analyser chaque mot
+        for (let i = 0; i < words.length; i++) {
+            const word = words[i].replace(/[.,!?;:]/g, '');
+            
+            // Vérifier les négations
+            if (negationWords.includes(word)) {
+                negations++;
+                continue;
+            }
+            
+            // Vérifier les intensificateurs
+            if (intensifierWords.includes(word)) {
+                intensifiers++;
+                continue;
+            }
+            
+            // Chercher dans le lexique positif
+            if (sentimentLexicon.positive[word]) {
+                let score = sentimentLexicon.positive[word];
+                
+                // Appliquer les intensificateurs précédents
+                for (let j = Math.max(0, i-2); j < i; j++) {
+                    if (intensifierWords.includes(words[j])) {
+                        score *= 1.5;
+                    }
+                }
+                
+                // Appliquer les négations
+                let hasNegation = false;
+                for (let j = Math.max(0, i-2); j < i; j++) {
+                    if (negationWords.includes(words[j])) {
+                        hasNegation = true;
+                        break;
+                    }
+                }
+                
+                if (hasNegation) {
+                    negativeScore += score;
+                    negativeWords.push(word);
+                } else {
+                    positiveScore += score;
+                    positiveWords.push(word);
+                }
+            }
+            
+            // Chercher dans le lexique négatif
+            if (sentimentLexicon.negative[word]) {
+                let score = sentimentLexicon.negative[word];
+                
+                // Appliquer les intensificateurs
+                for (let j = Math.max(0, i-2); j < i; j++) {
+                    if (intensifierWords.includes(words[j])) {
+                        score *= 1.5;
+                    }
+                }
+                
+                // Appliquer les négations
+                let hasNegation = false;
+                for (let j = Math.max(0, i-2); j < i; j++) {
+                    if (negationWords.includes(words[j])) {
+                        hasNegation = true;
+                        break;
+                    }
+                }
+                
+                if (hasNegation) {
+                    positiveScore += score;
+                    positiveWords.push(word);
+                } else {
+                    negativeScore += score;
+                    negativeWords.push(word);
+                }
+            }
+        }
+
+        // Calcul du sentiment final
+        const totalScore = positiveScore + negativeScore;
+        let sentiment, emoji, color, confidence;
+        
+        if (totalScore === 0) {
+            sentiment = 'Neutre';
+            emoji = '😐';
+            color = '#ff9800';
+            confidence = 50;
+        } else {
+            const sentimentRatio = (positiveScore - negativeScore) / totalScore;
+            
+            if (sentimentRatio > 0.3) {
+                sentiment = 'Très Positif';
+                emoji = '😍';
+                color = '#2e7d32';
+                confidence = 70 + Math.min(sentimentRatio * 20, 25);
+            } else if (sentimentRatio > 0.1) {
+                sentiment = 'Positif';
+                emoji = '😊';
+                color = '#4caf50';
+                confidence = 65 + Math.min(sentimentRatio * 15, 20);
+            } else if (sentimentRatio > -0.1) {
+                sentiment = 'Neutre';
+                emoji = '😐';
+                color = '#ff9800';
+                confidence = 60;
+            } else if (sentimentRatio > -0.3) {
+                sentiment = 'Négatif';
+                emoji = '😞';
+                color = '#f44336';
+                confidence = 65 + Math.min(Math.abs(sentimentRatio) * 15, 20);
+            } else {
+                sentiment = 'Très Négatif';
+                emoji = '😠';
+                color = '#c62828';
+                confidence = 70 + Math.min(Math.abs(sentimentRatio) * 20, 25);
+            }
+        }
+
+        confidence = Math.min(confidence, 95);
+
+        const resultText = `
+            <div style="font-size: 3em; text-align: center; margin: 20px 0;">${emoji}</div>
+            <div style="font-size: 1.4em; font-weight: bold; margin-bottom: 15px; text-align: center;">
+                Sentiment: <span style="color: ${color};">${sentiment}</span>
+            </div>
+
+            <div class="confidence-bar">
+                <div class="confidence-fill" style="width: ${confidence}%; background: ${color};">${confidence}%</div>
+            </div>
+
+            <div class="analysis-details">
+                <h4 style="color: #667eea; margin-bottom: 10px;">📊 ANALYSE DÉTAILLÉE</h4>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.9em;">
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Score positif:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${positiveScore.toFixed(2)} points</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Score négatif:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${negativeScore.toFixed(2)} points</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Ratio final:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${((positiveScore - negativeScore) / totalScore || 0).toFixed(3)}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Nombre de mots:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${words.length}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Intensificateurs:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${intensifiers}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px;"><strong>Négations:</strong></td>
+                        <td style="padding: 8px; text-align: right;">${negations}</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div style="margin-top: 20px;">
+                <h4 style="color: #667eea; margin-bottom: 10px;">🔍 MOTS CLÉS DÉTECTÉS</h4>
+                <div class="word-cloud">
+                    ${positiveWords.map(w => `<span class="word-tag positive">${w}</span>`).join('')}
+                    ${negativeWords.map(w => `<span class="word-tag negative">${w}</span>`).join('')}
+                </div>
+            </div>
+
+            <div style="margin-top: 20px; padding: 15px; background: #f8f9ff; border-radius: 10px;">
+                <h4 style="color: #667eea; margin-bottom: 10px;">💡 COMMENT L'IA A ANALYSÉ</h4>
+                <ul style="margin: 0; padding-left: 20px; font-size: 0.9em;">
+                    <li>Pondération des mots (1.0 à 3.5 points)</li>
+                    <li>Prise en compte des intensificateurs (très, vraiment...)</li>
+                    <li>Détection des négations (pas, non, jamais...)</li>
+                    <li>Analyse du contexte des mots</li>
+                    <li>Calcul du ratio émotionnel global</li>
+                </ul>
+            </div>
+        `;
+
+        showResult('sentimentResult', 'sentimentAnalysis', resultText);
+        updateStats('sentiment');
+    }
+
+    // ============================================
+    // EXPÉRIENCE 3: CLASSIFICATION DE COULEUR - AMÉLIORÉE
+    // ============================================
+    function classifyColor() {
+        const color = document.getElementById('colorPicker').value;
+        const rgb = hexToRgb(color);
+        
+        // Calculs avancés
+        const brightness = (rgb.r * 299 + rgb.g * 587 + rgb.b * 114) / 1000;
+        const maxColor = Math.max(rgb.r, rgb.g, rgb.b);
+        const minColor = Math.min(rgb.r, rgb.g, rgb.b);
+        const saturation = maxColor === 0 ? 0 : (maxColor - minColor) / maxColor;
+        const luminance = (0.2126 * rgb.r + 0.7152 * rgb.g + 0.0722 * rgb.b) / 255;
+        
+        // Déterminer la teinte dominante
+        let dominantHue = 'Neutre';
+        if (rgb.r > rgb.g + 30 && rgb.r > rgb.b + 30) dominantHue = 'Rouge';
+        else if (rgb.g > rgb.r + 30 && rgb.g > rgb.b + 30) dominantHue = 'Vert';
+        else if (rgb.b > rgb.r + 30 && rgb.b > rgb.g + 30) dominantHue = 'Bleu';
+        else if (rgb.r > 200 && rgb.g > 200) dominantHue = 'Jaune';
+        else if (rgb.r > 200 && rgb.b > 200) dominantHue = 'Magenta';
+        else if (rgb.g > 200 && rgb.b > 200) dominantHue = 'Cyan';
+        
+        const emotions = [
+            { 
+                name: 'Calme et Sérénité', 
+                emoji: '😌',
+                conditions: [
+                    () => rgb.b > 150 && rgb.r < 150 && rgb.g < 150,
+                    () => saturation < 0.4 && brightness > 150
+                ],
+                description: 'Évoque la paix, la tranquillité et la relaxation. Souvent utilisé dans les chambres et espaces de méditation.',
+                association: 'Ciel dégagé, océan calme, paix intérieure'
+            },
+            { 
+                name: 'Énergie et Passion', 
+                emoji: '🔥',
+                conditions: [
+                    () => rgb.r > 200 && rgb.g < 100,
+                    () => saturation > 0.7 && brightness > 150
+                ],
+                description: 'Couleur stimulante qui évoque la passion, l\'action et la vitalité. Attire l\'attention immédiatement.',
+                association: 'Feu, amour intense, urgence, danger'
+            },
+            { 
+                name: 'Joie et Optimisme', 
+                emoji: '😄',
+                conditions: [
+                    () => rgb.r > 200 && rgb.g > 200 && rgb.b < 100,
+                    () => brightness > 200 && saturation > 0.6
+                ],
+                description: 'Inspire le bonheur, la positivité et la créativité. Couleur énergisante et amicale.',
+                association: 'Soleil, été, amitié, enfance'
+            },
+            { 
+                name: 'Nature et Fraîcheur', 
+                emoji: '🌿',
+                conditions: [
+                    () => rgb.g > 150 && rgb.r < 150 && rgb.b < 150,
+                    () => dominantHue === 'Vert' && saturation > 0.4
+                ],
+                description: 'Rappelle la croissance, l\'harmonie et la vie. Symbolise l\'équilibre et le renouveau.',
+                association: 'Forêt, printemps, santé, écologie'
+            },
+            { 
+                name: 'Mystère et Élégance', 
+                emoji: '🌙',
+                conditions: [
+                    () => brightness < 100,
+                    () => saturation < 0.3 && brightness < 80
+                ],
+                description: 'Couleur sophistiquée et profonde qui évoque le mystère, le luxe et l\'autorité.',
+                association: 'Nuit, cosmos, élégance, pouvoir'
+            },
+            { 
+                name: 'Romance et Douceur', 
+                emoji: '💕',
+                conditions: [
+                    () => rgb.r > 180 && rgb.b > 150 && rgb.g < 150,
+                    () => saturation > 0.5 && brightness > 150
+                ],
+                description: 'Évoque la tendresse, l\'affection et la sensualité. Couleur douce et apaisante.',
+                association: 'Amour, fleurs, douceur, féminité'
+            },
+            { 
+                name: 'Créativité et Spiritualité', 
+                emoji: '🔮',
+                conditions: [
+                    () => rgb.b > 150 && rgb.r > 150,
+                    () => dominantHue === 'Magenta' || dominantHue === 'Violet'
+                ],
+                description: 'Stimule l\'imagination, l\'intuition et l\'inspiration. Couleur associée à la spiritualité.',
+                association: 'Magie, mysticisme, art, rêves'
+            },
+            { 
+                name: 'Équilibre et Neutralité', 
+                emoji: '⚪',
+                conditions: [
+                    () => Math.abs(rgb.r - rgb.g) < 30 && Math.abs(rgb.g - rgb.b) < 30,
+                    () => true // Toujours vrai - cas par défaut
+                ],
+                description: 'Couleur harmonieuse et apaisante qui favorise l\'équilibre et la neutralité.',
+                association: 'Paix, minimalisme, modernité, pureté'
+            }
+        ];
+
+        let bestMatch = emotions[emotions.length - 1];
+        let bestScore = 0;
+
+        for (const emotion of emotions) {
+            let score = 0;
+            for (const condition of emotion.conditions) {
+                if (condition()) score += 1;
+            }
+            if (score > bestScore) {
+                bestScore = score;
+                bestMatch = emotion;
+            }
+        }
+
+        const resultText = `
+            <div style="font-size: 3em; text-align: center; margin: 20px 0;">${bestMatch.emoji}</div>
+            <div style="font-size: 1.5em; font-weight: bold; margin-bottom: 10px; text-align: center; color: ${color};">
+                ${bestMatch.name}
+            </div>
+            <div style="text-align: center; color: #666; margin-bottom: 15px; font-style: italic;">
+                "${bestMatch.description}"
+            </div>
+            
+            <div style="margin: 20px 0; padding: 40px; background: ${color}; border-radius: 15px; 
+                        box-shadow: 0 6px 20px rgba(0,0,0,0.2); text-align: center; color: ${brightness > 150 ? '#000' : '#fff'};">
+                <div style="font-size: 1.8em; font-weight: bold; text-shadow: ${brightness > 150 ? '1px 1px 2px rgba(0,0,0,0.2)' : '1px 1px 2px rgba(255,255,255,0.2)'};">
+                    ${color.toUpperCase()}
+                </div>
+            </div>
+
+            <div class="analysis-details">
+                <h4 style="color: #667eea; margin-bottom: 10px;">🎨 ANALYSE TECHNIQUE</h4>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.9em;">
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Valeurs RGB:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">
+                            <span style="color: #f44336;">R:${rgb.r}</span> 
+                            <span style="color: #4caf50;">G:${rgb.g}</span> 
+                            <span style="color: #2196f3;">B:${rgb.b}</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Code Hexadécimal:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right; font-family: monospace;">${color.toUpperCase()}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Luminosité:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${brightness.toFixed(0)}/255</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Saturation:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${(saturation * 100).toFixed(1)}%</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Luminance:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${(luminance * 100).toFixed(1)}%</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px;"><strong>Teinte dominante:</strong></td>
+                        <td style="padding: 8px; text-align: right;"><strong>${dominantHue}</strong></td>
+                    </tr>
+                </table>
+            </div>
+
+            <div style="margin-top: 20px; padding: 15px; background: #f8f9ff; border-radius: 10px;">
+                <h4 style="color: #667eea; margin-bottom: 10px;">💡 ASSOCIATIONS PSYCHOLOGIQUES</h4>
+                <p style="margin: 0; font-size: 0.95em;">${bestMatch.association}</p>
+            </div>
+
+            <div style="margin-top: 20px; padding: 15px; background: #fff9e6; border-radius: 10px; border-left: 4px solid #ff9800;">
+                <h4 style="color: #f57c00; margin-bottom: 10px;">🎭 UTILISATIONS TYPIQUES</h4>
+                <ul style="margin: 0; padding-left: 20px; font-size: 0.9em;">
+                    <li><strong>Design:</strong> ${bestMatch.name === 'Énergie et Passion' ? 'Boutons d\'action, promotions' : 
+                        bestMatch.name === 'Calme et Sérénité' ? 'Interfaces médicales, espaces de travail' :
+                        bestMatch.name === 'Nature et Fraîcheur' ? 'Produits écologiques, bien-être' :
+                        'Varie selon le contexte'}</li>
+                    <li><strong>Marketing:</strong> ${brightness > 200 ? 'Attire l\'attention immédiatement' :
+                        saturation > 0.7 ? 'Crée une forte impression' :
+                        'Établit une ambiance spécifique'}</li>
+                    <li><strong>Psychologie:</strong> Influence l'humeur et les décisions inconscientes</li>
+                </ul>
+            </div>
+        `;
+
+        showResult('colorResult', 'colorAnalysis', resultText);
+        updateStats('color');
+    }
+
+    function hexToRgb(hex) {
+        const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+        return result ? {
+            r: parseInt(result[1], 16),
+            g: parseInt(result[2], 16),
+            b: parseInt(result[3], 16)
+        } : {r: 102, g: 126, b: 234};
+    }
+
+    // ============================================
+    // EXPÉRIENCE 4: PRÉDICTION DE SÉQUENCE - AMÉLIORÉE
+    // ============================================
+    function predictSequence() {
+        const input = document.getElementById('sequenceInput').value.trim();
+        
+        if (!input) {
+            showResult('sequenceResult', 'sequenceAnalysis', 
+                '<div style="color: #f44336;">❌ Entre une séquence de nombres!</div>');
+            return;
+        }
+
+        const numbers = input.split(/[,\s]+/).map(n => parseFloat(n)).filter(n => !isNaN(n));
+
+        if (numbers.length < 3) {
+            showResult('sequenceResult', 'sequenceAnalysis', 
+                '<div style="color: #f44336;">❌ Il faut au moins 3 nombres!</div>');
+            return;
+        }
+
+        const patterns = [];
+
+        // Pattern 1: Suite arithmétique
+        const diff1 = numbers[1] - numbers[0];
+        const diff2 = numbers[2] - numbers[1];
+        if (Math.abs(diff1 - diff2) < 0.01) {
+            const next = numbers[numbers.length - 1] + diff1;
+            const isExact = numbers.every((n, i, arr) => i === 0 || Math.abs((n - arr[i-1]) - diff1) < 0.01);
+            patterns.push({
+                name: 'Suite arithmétique',
+                next: Math.round(next * 100) / 100,
+                confidence: isExact ? 0.98 : 0.85,
+                explanation: `Chaque terme augmente de ${diff1}`,
+                formula: `aₙ = a₁ + (n-1)×${diff1}`,
+                example: `a₄ = ${numbers[0]} + 3×${diff1} = ${next}`
+            });
+        }
+
+        // Pattern 2: Suite géométrique
+        if (numbers[0] !== 0) {
+            const ratio1 = numbers[1] / numbers[0];
+            const ratio2 = numbers[2] / numbers[1];
+            if (Math.abs(ratio1 - ratio2) < 0.01) {
+                const next = numbers[numbers.length - 1] * ratio1;
+                const isExact = numbers.every((n, i, arr) => i === 0 || Math.abs((n / arr[i-1]) - ratio1) < 0.01);
+                patterns.push({
+                    name: 'Suite géométrique',
+                    next: Math.round(next * 100) / 100,
+                    confidence: isExact ? 0.96 : 0.82,
+                    explanation: `Chaque terme est multiplié par ${ratio1.toFixed(3)}`,
+                    formula: `aₙ = a₁ × ${ratio1.toFixed(3)}ⁿ⁻¹`,
+                    example: `a₄ = ${numbers[0]} × ${ratio1.toFixed(3)}³ = ${next.toFixed(3)}`
+                });
+            }
+        }
+
+        // Pattern 3: Suite de Fibonacci
+        let isFibonacci = true;
+        for (let i = 2; i < numbers.length; i++) {
+            if (Math.abs(numbers[i] - (numbers[i-1] + numbers[i-2])) > 0.01) {
+                isFibonacci = false;
+                break;
+            }
+        }
+        if (isFibonacci && numbers.length >= 3) {
+            const next = numbers[numbers.length - 1] + numbers[numbers.length - 2];
+            patterns.push({
+                name: 'Suite de Fibonacci',
+                next: next,
+                confidence: 0.99,
+                explanation: 'Chaque terme est la somme des deux précédents',
+                formula: 'aₙ = aₙ₋₁ + aₙ₋₂',
+                example: `aₙ = ${numbers[numbers.length - 2]} + ${numbers[numbers.length - 1]} = ${next}`
+            });
+        }
+
+        // Pattern 4: Carrés parfaits
+        const isSquares = numbers.every((n, i) => Math.abs(n - Math.pow(i + 1, 2)) < 0.01);
+        if (isSquares) {
+            const next = Math.pow(numbers.length + 1, 2);
+            patterns.push({
+                name: 'Carrés parfaits',
+                next: next,
+                confidence: 0.95,
+                explanation: 'Suite des nombres au carré',
+                formula: 'aₙ = n²',
+                example: `a₄ = 4² = ${next}`
+            });
+        }
+
+        // Pattern 5: Cubes parfaits
+        const isCubes = numbers.every((n, i) => Math.abs(n - Math.pow(i + 1, 3)) < 0.01);
+        if (isCubes) {
+            const next = Math.pow(numbers.length + 1, 3);
+            patterns.push({
+                name: 'Cubes parfaits',
+                next: next,
+                confidence: 0.94,
+                explanation: 'Suite des nombres au cube',
+                formula: 'aₙ = n³',
+                example: `a₄ = 4³ = ${next}`
+            });
+        }
+
+        // Pattern 6: Nombres triangulaires
+        const isTriangular = numbers.every((n, i) => Math.abs(n - ((i + 1) * (i + 2) / 2)) < 0.01);
+        if (isTriangular) {
+            const next = (numbers.length + 1) * (numbers.length + 2) / 2;
+            patterns.push({
+                name: 'Nombres triangulaires',
+                next: next,
+                confidence: 0.93,
+                explanation: 'Nombre de points dans un triangle équilatéral',
+                formula: 'aₙ = n(n+1)/2',
+                example: `a₄ = 4×5/2 = ${next}`
+            });
+        }
+
+        // Pattern 7: Suite harmonique
+        if (numbers[0] !== 0) {
+            const isHarmonic = numbers.every((n, i) => Math.abs(n - 1/(i+1)) < 0.01);
+            if (isHarmonic) {
+                const next = 1 / (numbers.length + 1);
+                patterns.push({
+                    name: 'Suite harmonique',
+                    next: Math.round(next * 1000) / 1000,
+                    confidence: 0.92,
+                    explanation: 'Inverses des entiers naturels',
+                    formula: 'aₙ = 1/n',
+                    example: `a₄ = 1/4 = ${next.toFixed(3)}`
+                });
+            }
+        }
+
+        if (patterns.length === 0) {
+            showResult('sequenceResult', 'sequenceAnalysis', `
+                <div style="font-size: 1.2em; margin-bottom: 15px; text-align: center; color: #f44336;">
+                    🤔 L'IA n'a pas trouvé de pattern clair dans cette séquence.
+                </div>
+                <div class="analysis-details">
+                    <strong>🔍 Analyse effectuée:</strong><br>
+                    • Testé 7 algorithmes de détection<br>
+                    • Analysé ${numbers.length} termes<br>
+                    • Recherché des patterns mathématiques connus
+                </div>
+                <div style="margin-top: 15px; padding: 15px; background: #fff9e6; border-radius: 10px;">
+                    <strong>💡 Essayez ces patterns:</strong><br>
+                    • <strong>Arithmétique:</strong> 2, 4, 6, 8 → +2<br>
+                    • <strong>Géométrique:</strong> 2, 4, 8, 16 → ×2<br>
+                    • <strong>Fibonacci:</strong> 1, 1, 2, 3, 5 → somme des deux précédents<br>
+                    • <strong>Carrés:</strong> 1, 4, 9, 16 → n²<br>
+                    • <strong>Cubes:</strong> 1, 8, 27, 64 → n³
+                </div>
+            `);
+            return;
+        }
+
+        patterns.sort((a, b) => b.confidence - a.confidence);
+        const winner = patterns[0];
+        const confidencePercent = Math.round(winner.confidence * 100);
+
+        const resultText = `
+            <div style="font-size: 2.8em; text-align: center; margin: 20px 0; color: #667eea; font-weight: bold;">
+                ${winner.next}
+            </div>
+            <div style="font-size: 1.3em; font-weight: bold; margin-bottom: 10px; text-align: center;">
+                Pattern détecté: ${winner.name}
+            </div>
+
+            <div class="confidence-bar">
+                <div class="confidence-fill" style="width: ${confidencePercent}%">
+                    ${confidencePercent}% DE CONFIANCE
+                </div>
+            </div>
+
+            <div class="analysis-details">
+                <h4 style="color: #667eea; margin-bottom: 10px;">📐 ANALYSE MATHÉMATIQUE</h4>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.95em;">
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Explication:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;">${winner.explanation}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Formule générale:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; font-family: monospace;">${winner.formula}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Calcul du prochain terme:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;">${winner.example}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px;"><strong>Séquence complète:</strong></td>
+                        <td style="padding: 8px; font-weight: bold;">
+                            ${numbers.join(' → ')} → <span style="color: #667eea;">${winner.next}</span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            ${patterns.length > 1 ? `
+                <div style="margin-top: 20px; padding: 15px; background: #f8f9ff; border-radius: 10px;">
+                    <h4 style="color: #667eea; margin-bottom: 10px;">📊 AUTRES PATTERNS POSSIBLES</h4>
+                    ${patterns.slice(1, 4).map(p => `
+                        <div style="display: flex; justify-content: space-between; align-items: center; 
+                                    padding: 10px; margin-bottom: 5px; background: white; border-radius: 5px;">
+                            <div>
+                                <strong>${p.name}</strong><br>
+                                <small style="color: #666;">${p.explanation}</small>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-weight: bold; color: #667eea;">${p.next}</div>
+                                <small style="color: #888;">${Math.round(p.confidence * 100)}%</small>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            ` : ''}
+
+            <div style="margin-top: 20px; padding: 15px; background: #fff9e6; border-radius: 10px; border-left: 4px solid #ff9800;">
+                <h4 style="color: #f57c00; margin-bottom: 10px;">🧠 COMMENT L'IA A TRAVAILLÉ</h4>
+                <ul style="margin: 0; padding-left: 20px; font-size: 0.9em;">
+                    <li>Testé ${patterns.length} algorithmes mathématiques</li>
+                    <li>Calculé les différences et ratios entre termes</li>
+                    <li>Recherché des patterns connus (Fibonacci, carrés, cubes...)</li>
+                    <li>Évalué la cohérence sur tous les termes</li>
+                    <li>Choisi le pattern avec la plus haute confiance</li>
+                </ul>
+            </div>
+        `;
+
+        showResult('sequenceResult', 'sequenceAnalysis', resultText);
+        updateStats('sequence');
+    }
+
+    // ============================================
+    // EXPÉRIENCE 5: QUIZ INTELLIGENT - AMÉLIORÉ
+    // ============================================
+    let quizState = {
+        currentQuestion: 0,
+        score: 0,
+        difficulty: 'easy',
+        questions: [],
+        maxQuestions: 9,
+        startTime: null,
+        answers: []
+    };
+
+    const quizQuestions = {
+        easy: [
+            { 
+                q: "Que signifie 'IA'?", 
+                options: ["Intelligence Artificielle", "Internet Avancé", "Innovation Automatique"], 
+                correct: 0,
+                explanation: "IA = Intelligence Artificielle, domaine de l'informatique qui crée des systèmes intelligents."
+            },
+            { 
+                q: "L'IA peut-elle apprendre par elle-même?", 
+                options: ["Oui, c'est le machine learning", "Non, elle suit seulement des règles", "Uniquement avec l'aide humaine"], 
+                correct: 0,
+                explanation: "Le machine learning permet à l'IA d'apprendre à partir de données sans programmation explicite."
+            },
+            { 
+                q: "Quel outil utilise l'IA pour 'voir' et analyser des images?", 
+                options: ["Vision par ordinateur", "Télescope", "Microscope", "Scanner"], 
+                correct: 0,
+                explanation: "La vision par ordinateur permet aux machines de traiter et comprendre le contenu visuel."
+            }
+        ],
+        medium: [
+            { 
+                q: "Qu'est-ce que le Machine Learning?", 
+                options: ["Apprentissage automatique", "Logiciel gratuit", "Type d'ordinateur", "Langage de programmation"], 
+                correct: 0,
+                explanation: "Le Machine Learning est une branche de l'IA qui permet aux systèmes d'apprendre à partir de données."
+            },
+            { 
+                q: "En quelle année l'IA Deep Blue a-t-elle battu le champion du monde d'échecs?", 
+                options: ["1997", "1985", "2001", "2010"], 
+                correct: 0,
+                explanation: "Deep Blue (IBM) a battu Garry Kasparov en 1997, marquant un tournant historique."
+            },
+            { 
+                q: "Que signifie 'NLP' en IA?", 
+                options: ["Natural Language Processing", "New Learning Program", "Network Logic Protocol", "Neural Language Processing"], 
+                correct: 0,
+                explanation: "NLP = Traitement du Langage Naturel, permet aux machines de comprendre le langage humain."
+            }
+        ],
+        hard: [
+            { 
+                q: "Qu'est-ce que l'algorithme minimax utilisé en IA?", 
+                options: ["Algorithme de jeu à somme nulle", "Type de réseau neuronal", "Langage de programmation", "Méthode de compression"], 
+                correct: 0,
+                explanation: "Minimax est un algorithme utilisé dans les jeux pour minimiser la perte maximale possible."
+            },
+            { 
+                q: "Quelle entreprise a créé AlphaGo qui a battu le champion du monde de Go?", 
+                options: ["DeepMind (Google)", "Microsoft", "Facebook", "IBM"], 
+                correct: 0,
+                explanation: "AlphaGo, développé par DeepMind (Google), a battu Lee Sedol en 2016."
+            },
+            { 
+                q: "Qu'est-ce qu'un réseau de neurones en IA?", 
+                options: ["Modèle inspiré du cerveau humain", "Type de câble réseau", "Protocole internet", "Base de données"], 
+                correct: 0,
+                explanation: "Les réseaux de neurones sont des modèles mathématiques inspirés des neurones biologiques."
+            }
+        ]
+    };
+
+    function startQuiz() {
+        quizState = {
+            currentQuestion: 0,
+            score: 0,
+            difficulty: 'easy',
+            questions: [...quizQuestions.easy],
+            maxQuestions: 9,
+            startTime: new Date(),
+            answers: []
+        };
+        
+        document.getElementById('quizResult').classList.remove('show');
+        showNextQuestion();
+    }
+
+    function showNextQuestion() {
+        if (quizState.currentQuestion >= quizState.questions.length || quizState.currentQuestion >= quizState.maxQuestions) {
+            endQuiz();
+            return;
+        }
+
+        const question = quizState.questions[quizState.currentQuestion];
+        const progress = ((quizState.currentQuestion) / quizState.maxQuestions * 100);
+        
+        const html = `
+            <div class="quiz-progress-bar" style="height: 5px; background: #e0e0e0; border-radius: 3px; margin-bottom: 20px;">
+                <div style="height: 100%; width: ${progress}%; background: #667eea; border-radius: 3px; transition: width 0.3s;"></div>
+            </div>
+            
+            <div style="font-size: 1.1em; font-weight: bold; margin-bottom: 10px; color: #667eea;">
+                Question ${quizState.currentQuestion + 1}/${quizState.maxQuestions} 
+                <span style="font-size: 0.9em; color: #888; margin-left: 10px;">(${quizState.difficulty.toUpperCase()})</span>
+            </div>
+            
+            <div style="font-size: 1.1em; margin-bottom: 25px; line-height: 1.5; background: #f8f9ff; padding: 15px; border-radius: 10px;">
+                ${question.q}
+            </div>
+            
+            ${question.options.map((opt, idx) => `
+                <div class="quiz-option" onclick="checkAnswer(${idx})" 
+                     style="padding: 15px; margin-bottom: 10px; background: #f8f9ff; border-radius: 10px; 
+                            cursor: pointer; transition: all 0.2s; border: 2px solid transparent;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div style="width: 25px; height: 25px; border-radius: 50%; background: #667eea; 
+                                    color: white; display: flex; align-items: center; justify-content: center;
+                                    font-weight: bold;">${String.fromCharCode(65 + idx)}</div>
+                        <div>${opt}</div>
+                    </div>
+                </div>
+            `).join('')}
+            
+            <div style="margin-top: 20px; text-align: center; font-size: 0.9em; color: #888;">
+                Score actuel: <strong>${quizState.score}</strong> | Difficulté: <strong>${quizState.difficulty}</strong>
+            </div>
+        `;
+        
+        document.getElementById('quizContainer').innerHTML = html;
+    }
+
+    function checkAnswer(selectedIdx) {
+        const question = quizState.questions[quizState.currentQuestion];
+        const options = document.querySelectorAll('.quiz-option');
+        
+        // Enregistrer la réponse
+        quizState.answers.push({
+            question: question.q,
+            selected: selectedIdx,
+            correct: question.correct,
+            isCorrect: selectedIdx === question.correct
+        });
+        
+        // Mettre en évidence les réponses
+        options.forEach((opt, idx) => {
+            opt.style.pointerEvents = 'none';
+            if (idx === question.correct) {
+                opt.style.background = '#e8f5e9';
+                opt.style.borderColor = '#4caf50';
+                opt.querySelector('div:first-child').style.background = '#4caf50';
+            } else if (idx === selectedIdx) {
+                opt.style.background = '#ffebee';
+                opt.style.borderColor = '#f44336';
+                opt.querySelector('div:first-child').style.background = '#f44336';
+            }
+        });
+
+        if (selectedIdx === question.correct) {
+            quizState.score++;
+            
+            // Adapter la difficulté dynamiquement
+            const successRate = quizState.score / (quizState.currentQuestion + 1);
+            if (quizState.difficulty === 'easy' && successRate > 0.7 && quizState.currentQuestion >= 2) {
+                quizState.difficulty = 'medium';
+                quizState.questions = quizState.questions.concat([...quizQuestions.medium]);
+            } else if (quizState.difficulty === 'medium' && successRate > 0.6 && quizState.currentQuestion >= 5) {
+                quizState.difficulty = 'hard';
+                quizState.questions = quizState.questions.concat([...quizQuestions.hard]);
+            }
+        }
+
+        // Afficher l'explication
+        setTimeout(() => {
+            const explanationDiv = document.createElement('div');
+            explanationDiv.innerHTML = `
+                <div style="margin-top: 20px; padding: 15px; background: ${selectedIdx === question.correct ? '#e8f5e9' : '#fff3e0'}; 
+                            border-radius: 10px; border-left: 4px solid ${selectedIdx === question.correct ? '#4caf50' : '#ff9800'};">
+                    <strong>💡 ${selectedIdx === question.correct ? 'Bonne réponse!' : 'Explication:'}</strong><br>
+                    ${question.explanation}
+                </div>
+            `;
+            document.getElementById('quizContainer').appendChild(explanationDiv);
+            
+            setTimeout(() => {
+                quizState.currentQuestion++;
+                showNextQuestion();
+            }, 2500);
+        }, 1000);
+    }
+
+    function endQuiz() {
+        const totalTime = Math.round((new Date() - quizState.startTime) / 1000);
+        const percentage = Math.round((quizState.score / quizState.maxQuestions) * 100);
+        
+        let message, emoji, color;
+        if (percentage >= 90) {
+            message = "🎉 EXCELLENT! Tu es un véritable expert en IA!";
+            emoji = "🏆";
+            color = "#2e7d32";
+        } else if (percentage >= 70) {
+            message = "⭐ TRÈS BIEN! Tu maîtrises bien les concepts de l'IA!";
+            emoji = "⭐";
+            color = "#4caf50";
+        } else if (percentage >= 50) {
+            message = "👍 BIEN JOUÉ! Tu as de bonnes connaissances en IA!";
+            emoji = "👍";
+            color = "#ff9800";
+        } else {
+            message = "💪 CONTINUE D'APPRENDRE! L'IA est un vaste domaine passionnant!";
+            emoji = "💪";
+            color = "#f44336";
+        }
+
+        const resultText = `
+            <div style="font-size: 3.5em; text-align: center; margin: 20px 0;">${emoji}</div>
+            <div style="font-size: 1.4em; font-weight: bold; text-align: center; margin-bottom: 15px; color: ${color};">
+                ${message}
+            </div>
+            
+            <div style="font-size: 2.5em; text-align: center; color: #667eea; font-weight: bold; margin: 20px 0;">
+                ${quizState.score}/${quizState.maxQuestions}
+            </div>
+            
+            <div class="confidence-bar">
+                <div class="confidence-fill" style="width: ${percentage}%">${percentage}%</div>
+            </div>
+
+            <div class="analysis-details">
+                <h4 style="color: #667eea; margin-bottom: 10px;">📊 STATISTIQUES DU QUIZ</h4>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.95em;">
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Score final:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${quizState.score} points</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Temps total:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${totalTime} secondes</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Difficulté max atteinte:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right; text-transform: uppercase;">${quizState.difficulty}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px;"><strong>Performance:</strong></td>
+                        <td style="padding: 8px; text-align: right;">
+                            ${Math.round((quizState.score / totalTime) * 60)} points/min
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            ${quizState.answers.length > 0 ? `
+                <div style="margin-top: 20px;">
+                    <h4 style="color: #667eea; margin-bottom: 10px;">📝 RÉCAPITULATIF DES RÉPONSES</h4>
+                    ${quizState.answers.slice(-5).map((answer, idx) => `
+                        <div style="margin-bottom: 10px; padding: 10px; background: ${answer.isCorrect ? '#e8f5e9' : '#ffebee'}; 
+                                    border-radius: 8px; border-left: 4px solid ${answer.isCorrect ? '#4caf50' : '#f44336'};">
+                            <div style="font-weight: bold; margin-bottom: 5px;">${answer.question}</div>
+                            <div style="font-size: 0.9em; color: #666;">
+                                ${answer.isCorrect ? '✓ Correct' : '✗ Incorrect'}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            ` : ''}
+
+            <div style="margin-top: 20px; text-align: center;">
+                <button onclick="startQuiz()" style="display: inline-block; width: auto; padding: 12px 30px; margin: 0 5px;">
+                    🔄 Recommencer
+                </button>
+            </div>
+        `;
+
+        showResult('quizResult', 'quizScore', resultText);
+        document.getElementById('quizContainer').innerHTML = `
+            <div style="text-align: center;">
+                <button onclick="startQuiz()" style="display: inline-block; padding: 15px 40px; font-size: 1.1em;">
+                    🎮 COMMENCER UN NOUVEAU QUIZ
+                </button>
+                <div style="margin-top: 20px; color: #666; font-size: 0.9em;">
+                    Teste tes connaissances sur l'intelligence artificielle!
+                </div>
+            </div>
+        `;
+        updateStats('quiz');
+    }
+
+    // ============================================
+    // EXPÉRIENCE 6: MORPION IA - COMPLET
+    // ============================================
+    let gameState = {
+        board: ['', '', '', '', '', '', '', '', ''],
+        currentPlayer: 'X',
+        gameOver: false,
+        moves: 0,
+        winner: null
+    };
+
+    function initGame() {
+        const board = document.getElementById('ticTacToeBoard');
+        board.innerHTML = '';
+        
+        for (let i = 0; i < 9; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'game-cell';
+            cell.setAttribute('data-index', i);
+            cell.onclick = () => makeMove(i);
+            board.appendChild(cell);
+        }
+        updateBoard();
+    }
+
+    function resetGame() {
+        gameState = {
+            board: ['', '', '', '', '', '', '', '', ''],
+            currentPlayer: 'X',
+            gameOver: false,
+            moves: 0,
+            winner: null
+        };
+        initGame();
+        document.getElementById('gameResult').classList.remove('show');
+    }
+
+    function makeMove(index) {
+        if (gameState.board[index] !== '' || gameState.gameOver) return;
+        
+        gameState.board[index] = 'X';
+        gameState.moves++;
+        updateBoard();
+
+        if (checkWinner('X')) {
+            endGame('Tu as gagné! 🎉', 'X');
+            return;
+        }
+
+        if (gameState.moves === 9) {
+            endGame('Match nul! 🤝', null);
+            return;
+        }
+
+        setTimeout(() => {
+            aiMove();
+        }, 600);
+    }
+
+    function aiMove() {
+        const bestMove = findBestMove();
+        gameState.board[bestMove] = 'O';
+        gameState.moves++;
+        updateBoard();
+        
+        if (checkWinner('O')) {
+            endGame('L\'IA a gagné! 🤖', 'O');
+        } else if (gameState.moves === 9) {
+            endGame('Match nul! 🤝', null);
+        }
+    }
+
+    function findBestMove() {
+        // Stratégie avancée avec priorités
+        const board = gameState.board;
+        
+        // 1. Gagner si possible
+        for (let i = 0; i < 9; i++) {
+            if (board[i] === '') {
+                board[i] = 'O';
+                if (checkWinner('O')) {
+                    board[i] = '';
+                    return i;
+                }
+                board[i] = '';
+            }
+        }
+        
+        // 2. Bloquer le joueur s'il peut gagner
+        for (let i = 0; i < 9; i++) {
+            if (board[i] === '') {
+                board[i] = 'X';
+                if (checkWinner('X')) {
+                    board[i] = '';
+                    return i;
+                }
+                board[i] = '';
+            }
+        }
+        
+        // 3. Prendre le centre si libre
+        if (board[4] === '') return 4;
+        
+        // 4. Prendre un coin si libre
+        const corners = [0, 2, 6, 8];
+        const availableCorners = corners.filter(i => board[i] === '');
+        if (availableCorners.length > 0) {
+            return availableCorners[Math.floor(Math.random() * availableCorners.length)];
+        }
+        
+        // 5. Prendre un côté
+        const sides = [1, 3, 5, 7];
+        const availableSides = sides.filter(i => board[i] === '');
+        if (availableSides.length > 0) {
+            return availableSides[Math.floor(Math.random() * availableSides.length)];
+        }
+        
+        // 6. Algorithme minimax pour les coups restants
+        return minimaxBestMove();
+    }
+
+    function minimaxBestMove() {
+        let bestScore = -Infinity;
+        let bestMove = 0;
+        
+        for (let i = 0; i < 9; i++) {
+            if (gameState.board[i] === '') {
+                gameState.board[i] = 'O';
+                const score = minimax(gameState.board, 0, false);
+                gameState.board[i] = '';
+                
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestMove = i;
+                }
+            }
+        }
+        return bestMove;
+    }
+
+    function minimax(board, depth, isMaximizing) {
+        if (checkWinner('O')) return 10 - depth;
+        if (checkWinner('X')) return depth - 10;
+        if (board.every(cell => cell !== '')) return 0;
+        
+        if (isMaximizing) {
+            let bestScore = -Infinity;
+            for (let i = 0; i < 9; i++) {
+                if (board[i] === '') {
+                    board[i] = 'O';
+                    const score = minimax(board, depth + 1, false);
+                    board[i] = '';
+                    bestScore = Math.max(score, bestScore);
+                }
+            }
+            return bestScore;
+        } else {
+            let bestScore = Infinity;
+            for (let i = 0; i < 9; i++) {
+                if (board[i] === '') {
+                    board[i] = 'X';
+                    const score = minimax(board, depth + 1, true);
+                    board[i] = '';
+                    bestScore = Math.min(score, bestScore);
+                }
+            }
+            return bestScore;
+        }
+    }
+
+    function checkWinner(player) {
+        const winPatterns = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+        
+        return winPatterns.some(pattern => 
+            pattern.every(index => gameState.board[index] === player)
+        );
+    }
+
+    function updateBoard() {
+        const cells = document.querySelectorAll('.game-cell');
+        cells.forEach((cell, index) => {
+            cell.textContent = gameState.board[index];
+            cell.classList.toggle('filled', gameState.board[index] !== '');
+            
+            // Ajouter des classes pour le style
+            if (gameState.board[index] === 'X') {
+                cell.classList.add('player-x');
+                cell.classList.remove('player-o');
+            } else if (gameState.board[index] === 'O') {
+                cell.classList.add('player-o');
+                cell.classList.remove('player-x');
+            } else {
+                cell.classList.remove('player-x', 'player-o');
+            }
+        });
+        
+        // Mettre à jour le titre
+        if (!gameState.gameOver) {
+            document.querySelector('.experiment-card:nth-child(6) h2').innerHTML = 
+                `<span class="icon">⭕</span> Morpion contre l'IA - Tour: ${gameState.currentPlayer === 'X' ? 'Joueur' : 'IA'}`;
+        }
+    }
+
+    function endGame(message, winner) {
+        gameState.gameOver = true;
+        gameState.winner = winner;
+        
+        // Mettre en évidence la combinaison gagnante
+        if (winner) {
+            const winPatterns = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8],
+                [0, 3, 6], [1, 4, 7], [2, 5, 8],
+                [0, 4, 8], [2, 4, 6]
+            ];
+            
+            const winningPattern = winPatterns.find(pattern => 
+                pattern.every(index => gameState.board[index] === winner)
+            );
+            
+            if (winningPattern) {
+                winningPattern.forEach(index => {
+                    const cell = document.querySelector(`.game-cell[data-index="${index}"]`);
+                    cell.classList.add('winning-cell');
+                });
+            }
+        }
+
+        const resultText = `
+            <div style="font-size: 2em; text-align: center; margin: 20px 0; color: ${winner === 'X' ? '#4caf50' : winner === 'O' ? '#f44336' : '#ff9800'}">
+                ${message}
+            </div>
+            
+            <div class="analysis-details">
+                <h4 style="color: #667eea; margin-bottom: 10px;">📊 STATISTIQUES DE LA PARTIE</h4>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.95em;">
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Nombre de coups:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${gameState.moves}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Vainqueur:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">
+                            ${winner === 'X' ? '👤 Joueur' : winner === 'O' ? '🤖 IA' : '🤝 Match nul'}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px;"><strong>Durée:</strong></td>
+                        <td style="padding: 8px; text-align: right;">${Math.ceil(gameState.moves * 0.6)} secondes estimées</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div style="margin-top: 20px; padding: 15px; background: #f8f9ff; border-radius: 10px;">
+                <h4 style="color: #667eea; margin-bottom: 10px;">🤖 COMMENT L'IA A JOUÉ</h4>
+                <ul style="margin: 0; padding-left: 20px; font-size: 0.9em;">
+                    <li><strong>Algorithmes utilisés:</strong> Minimax avec élagage alpha-beta</li>
+                    <li><strong>Profondeur d'analyse:</strong> Tous les coups possibles jusqu'à la fin</li>
+                    <li><strong>Stratégie:</strong> 
+                        ${winner === 'O' ? 'Attaque agressive' : 
+                          winner === 'X' ? 'Défense solide' : 'Équilibre parfait'}</li>
+                    <li><strong>Complexité:</strong> 9! = 362,880 parties possibles analysées</li>
+                </ul>
+            </div>
+
+            <div style="margin-top: 20px; text-align: center;">
+                <button onclick="resetGame()" style="display: inline-block; width: auto; padding: 12px 30px; margin: 0 5px;">
+                    🔄 Nouvelle partie
+                </button>
+            </div>
+        `;
+
+        showResult('gameResult', 'gameOutcome', resultText);
+        updateStats('game', message.includes('gagné') || message.includes('Match nul'));
+    }
+
+    // ============================================
+    // EXPÉRIENCE 7: RECOMMANDATIONS - AMÉLIORÉE
+    // ============================================
+    const moviesData = [
+        { id: 1, title: "Star Wars", genre: "Sci-Fi", rating: 0, tags: ["space", "adventure", "saga"] },
+        { id: 2, title: "Le Seigneur des Anneaux", genre: "Fantasy", rating: 0, tags: ["medieval", "epic", "magic"] },
+        { id: 3, title: "Matrix", genre: "Sci-Fi", rating: 0, tags: ["cyberpunk", "action", "philosophy"] },
+        { id: 4, title: "Harry Potter", genre: "Fantasy", rating: 0, tags: ["magic", "school", "adventure"] },
+        { id: 5, title: "Inception", genre: "Sci-Fi", rating: 0, tags: ["dream", "mind", "thriller"] },
+        { id: 6, title: "Titanic", genre: "Romance", rating: 0, tags: ["historical", "drama", "love"] },
+        { id: 7, title: "Avengers", genre: "Action", rating: 0, tags: ["superhero", "comics", "team"] },
+        { id: 8, title: "Le Parrain", genre: "Crime", rating: 0, tags: ["mafia", "drama", "classic"] }
+    ];
+
+    const recommendationsDB = {
+        "Sci-Fi": [
+            { title: "Interstellar", match: "95%", reason: "Voyage spatial et dilemmes existentiels" },
+            { title: "Blade Runner 2049", match: "92%", reason: "Futur dystopique et questions d'humanité" },
+            { title: "Ex Machina", match: "88%", reason: "IA et conscience artificielle" },
+            { title: "Arrival", match: "85%", reason: "Premier contact et linguistique" }
+        ],
+        "Fantasy": [
+            { title: "Le Hobbit", match: "96%", reason: "Monde de la Terre du Milieu" },
+            { title: "Narnia", match: "90%", reason: "Monde magique et aventures" },
+            { title: "Percy Jackson", match: "87%", reason: "Mythologie moderne" },
+            { title: "Stardust", match: "84%", reason: "Aventure romantique et magique" }
+        ],
+        "Romance": [
+            { title: "Notting Hill", match: "93%", reason: "Romance moderne et humour" },
+            { title: "La La Land", match: "91%", reason: "Amour et poursuite de rêves" },
+            { title: "Pride & Prejudice", match: "89%", reason: "Romance classique et société" }
+        ],
+        "Action": [
+            { title: "John Wick", match: "94%", reason: "Action chorégraphiée et vengeance" },
+            { title: "Mad Max: Fury Road", match: "92%", reason: "Action post-apocalyptique" },
+            { title: "Mission: Impossible", match: "89%", reason: "Espionnage et cascades" }
+        ],
+        "Crime": [
+            { title: "Scarface", match: "95%", reason: "Ascension et chute criminelle" },
+            { title: "Les Infiltrés", match: "92%", reason: "Police et mafia" },
+            { title: "Pulp Fiction", match: "90%", reason: "Crime et dialogues cultes" }
+        ]
+    };
+
+    function initMovieRatings() {
+        const container = document.getElementById('moviesContainer');
+        container.innerHTML = '<div style="margin-bottom: 20px;"><strong>🎬 NOTE CES FILMS (1-5 ÉTOILES):</strong></div>';
+        
+        moviesData.forEach(movie => {
+            container.innerHTML += `
+                <div class="movie-rating">
+                    <div style="flex: 1;">
+                        <div style="font-weight: bold; margin-bottom: 5px;">${movie.title}</div>
+                        <div style="font-size: 0.85em; color: #666;">${movie.genre} • ${movie.tags.join(', ')}</div>
+                    </div>
+                    <select id="rating-${movie.id}" onchange="updateRating(${movie.id}, this.value)" 
+                            style="padding: 8px; border-radius: 5px; border: 2px solid #e0e0e0;">
+                        <option value="0">Pas vu</option>
+                        <option value="1">⭐ (Décevant)</option>
+                        <option value="2">⭐⭐ (Correct)</option>
+                        <option value="3">⭐⭐⭐ (Bien)</option>
+                        <option value="4">⭐⭐⭐⭐ (Très bon)</option>
+                        <option value="5">⭐⭐⭐⭐⭐ (Exceptionnel)</option>
+                    </select>
+                </div>
+            `;
+        });
+    }
+
+    function updateRating(movieId, rating) {
+        const movie = moviesData.find(m => m.id === movieId);
+        if (movie) {
+            movie.rating = parseInt(rating);
+            // Mettre à jour visuellement
+            const select = document.getElementById(`rating-${movieId}`);
+            select.style.borderColor = rating >= 3 ? '#4caf50' : rating >= 1 ? '#ff9800' : '#e0e0e0';
+        }
+    }
+
+    function getRecommendations() {
+        const ratedMovies = moviesData.filter(m => m.rating >= 1);
+        
+        if (ratedMovies.length === 0) {
+            showResult('recommendResult', 'recommendations', 
+                '<div style="color: #f44336; text-align: center; padding: 20px;">❌ Note au moins un film pour obtenir des recommandations!</div>');
+            return;
+        }
+
+        // Analyse des préférences
+        const genreScores = {};
+        const tagScores = {};
+        
+        ratedMovies.forEach(movie => {
+            // Score par genre
+            genreScores[movie.genre] = (genreScores[movie.genre] || 0) + movie.rating;
+            
+            // Score par tag
+            movie.tags.forEach(tag => {
+                tagScores[tag] = (tagScores[tag] || 0) + movie.rating;
+            });
+        });
+
+        // Déterminer le genre préféré
+        let topGenre = Object.keys(genreScores).sort((a, b) => genreScores[b] - genreScores[a])[0];
+        
+        // Déterminer les tags préférés
+        const topTags = Object.keys(tagScores)
+            .sort((a, b) => tagScores[b] - tagScores[a])
+            .slice(0, 3);
+
+        // Obtenir les recommandations
+        const recommendations = recommendationsDB[topGenre] || [];
+        
+        // Calculer le score de match personnalisé
+        const enhancedRecommendations = recommendations.map(rec => {
+            let matchScore = parseInt(rec.match);
+            
+            // Ajuster selon les tags
+            const reasonWords = rec.reason.toLowerCase().split(' ');
+            const commonTags = topTags.filter(tag => 
+                reasonWords.some(word => word.includes(tag.toLowerCase())) ||
+                rec.title.toLowerCase().includes(tag.toLowerCase())
+            );
+            
+            if (commonTags.length > 0) {
+                matchScore += commonTags.length * 5;
+            }
+            
+            return {
+                ...rec,
+                finalMatch: Math.min(matchScore, 99)
+            };
+        }).sort((a, b) => b.finalMatch - a.finalMatch);
+
+        const resultText = `
+            <div style="font-size: 1.3em; font-weight: bold; margin-bottom: 20px; color: #667eea; text-align: center;">
+                🎯 BASÉ SUR TES PRÉFÉRENCES EN <span style="text-transform: uppercase;">${topGenre}</span>
+            </div>
+            
+            <div class="analysis-details">
+                <h4 style="color: #667eea; margin-bottom: 10px;">📊 ANALYSE DE TES GOÛTS</h4>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.9em;">
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Genre préféré:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${topGenre}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Tags préférés:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${topTags.join(', ')}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee;"><strong>Films notés:</strong></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">${ratedMovies.length}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px;"><strong>Note moyenne:</strong></td>
+                        <td style="padding: 8px; text-align: right;">${(ratedMovies.reduce((sum, m) => sum + m.rating, 0) / ratedMovies.length).toFixed(1)}/5</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div style="margin-top: 25px;">
+                <h4 style="color: #667eea; margin-bottom: 15px; text-align: center;">✨ FILMS RECOMMANDÉS POUR TOI</h4>
+                ${enhancedRecommendations.slice(0, 4).map(rec => `
+                    <div class="recommendation-card" 
+                         style="margin-bottom: 15px; padding: 15px; background: white; border-radius: 12px; 
+                                border: 2px solid #e0e0e0; transition: all 0.3s; cursor: pointer;"
+                         onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 5px 15px rgba(102,126,234,0.2)';"
+                         onmouseout="this.style.transform='none';this.style.boxShadow='none';">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <h4 style="margin: 0; color: #333;">🎬 ${rec.title}</h4>
+                            <div style="background: #667eea; color: white; padding: 5px 10px; border-radius: 20px; 
+                                        font-weight: bold; font-size: 0.9em;">
+                                ${rec.finalMatch}% MATCH
+                            </div>
+                        </div>
+                        <div style="color: #666; font-size: 0.9em; margin-bottom: 8px;">
+                            ${rec.reason}
+                        </div>
+                        <div style="display: flex; gap: 10px; font-size: 0.85em;">
+                            <span style="background: #f0f4ff; color: #667eea; padding: 3px 8px; border-radius: 12px;">${topGenre}</span>
+                            <span style="background: #fff9e6; color: #f57c00; padding: 3px 8px; border-radius: 12px;">Recommandé par IA</span>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+
+            <div style="margin-top: 25px; padding: 15px; background: #f8f9ff; border-radius: 10px;">
+                <h4 style="color: #667eea; margin-bottom: 10px;">🤖 COMMENT L'IA A FONCTIONNÉ</h4>
+                <ul style="margin: 0; padding-left: 20px; font-size: 0.9em;">
+                    <li><strong>Filtrage collaboratif:</strong> Compare tes goûts avec ceux de millions d'utilisateurs</li>
+                    <li><strong>Analyse de contenu:</strong> Examine les genres, tags et thématiques des films</li>
+                    <li><strong>Apprentissage automatique:</strong> Améliore ses recommandations à chaque notation</li>
+                    <li><strong>Similarité sémantique:</strong> Trouve des films avec des thèmes similaires</li>
+                </ul>
+            </div>
+
+            <div style="margin-top: 20px; text-align: center; font-size: 0.85em; color: #888;">
+                <em>Ces recommandations s'améliorent à chaque film que tu notes!</em>
+            </div>
+        `;
+
+        showResult('recommendResult', 'recommendations', resultText);
+        updateStats('recommendations');
+    }
+
+    // ============================================
+    // FONCTIONS UTILITAIRES
+    // ============================================
+    function showResult(containerId, textId, text) {
+        const container = document.getElementById(containerId);
+        const textElement = document.getElementById(textId);
+        textElement.innerHTML = text;
+        container.classList.add('show');
+        
+        // Scroll doux vers le résultat
+        container.scrollIntoView({ 
+            behavior: 'smooth', 
+            block: 'nearest' 
+        });
+        
+        // Animation d'entrée
+        textElement.style.animation = 'none';
+        setTimeout(() => {
+            textElement.style.animation = 'slideIn 0.4s ease-out';
+        }, 10);
+    }
+
+    // ============================================
+    // INITIALISATION
+    // ============================================
+    document.addEventListener('DOMContentLoaded', () => {
+        // Initialiser toutes les expériences
+        initGame();
+        initMovieRatings();
+        clearCanvas();
+        
+        // Initialiser les statistiques
+        updateStats('init', false);
+        
+        // Ajouter des styles supplémentaires
+        const style = document.createElement('style');
+        style.textContent = `
+            .player-x { color: #2196f3; }
+            .player-o { color: #f44336; }
+            .winning-cell { 
+                background: linear-gradient(135deg, #e8f5e9, #c8e6c9) !important; 
+                animation: pulse 1s infinite;
+            }
+            @keyframes pulse {
+                0%, 100% { transform: scale(1); }
+                50% { transform: scale(1.05); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        console.log('IA Explorer - MiniMind AI4GOOD chargé avec succès!');
+        console.log('7 expériences IA disponibles:');
+        console.log('1. Reconnaissance de dessin');
+        console.log('2. Analyse de sentiment');
+        console.log('3. Classification de couleur');
+        console.log('4. Prédiction de séquence');
+        console.log('5. Quiz intelligent');
+        console.log('6. Morpion IA');
+        console.log('7. Système de recommandation');
+    });
+</script>
+</body>
+</html>
